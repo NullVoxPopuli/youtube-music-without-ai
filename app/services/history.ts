@@ -27,6 +27,11 @@ export default class HistoryService extends Service {
   entries = trackedArray<Played>(readFresh<Played>(STORAGE_KEY));
 
   add(song: Song) {
+    /**
+     * The same play again, for example after a reload resumed the song.
+     */
+    if (this.entries[0]?.song.id === song.id) return;
+
     this.entries.unshift({ song, at: new Date().toISOString() });
 
     const old = this.entries.findIndex((entry) => !isFresh(entry.at));

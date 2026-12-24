@@ -113,7 +113,6 @@ export default class RadioService extends Service {
   unplayable = trackedSet<string>();
 
   #lastPlayed: string | undefined;
-  #lastRecorded: string | undefined;
 
   /**
    * The song that goes to the history once it has played long enough, after its checks passed.
@@ -736,7 +735,7 @@ export default class RadioService extends Service {
     /**
      * YouTube asks apps not to track videos that are Made for Kids, so the history leaves them out.
      */
-    if (song && this.#lastRecorded !== id && !this.songs.isMadeForKids(id)) {
+    if (song && !this.songs.isMadeForKids(id)) {
       this.#toRecord = song;
       this.#recordIfListened();
     }
@@ -762,7 +761,6 @@ export default class RadioService extends Service {
     if (this.#listened.id !== song.id || this.#listened.seconds < LISTENED_SECONDS) return;
 
     this.#toRecord = undefined;
-    this.#lastRecorded = song.id;
     this.history.add(song);
   }
 }

@@ -333,6 +333,22 @@ module("Rendering | radio queue", function (hooks) {
     assert.deepEqual(played(), ["aaaaaaaaaaa"], "a seek to 2:00 is not listening");
   });
 
+  test("a song that resumes after a reload goes to the history once", async function (assert) {
+    const radio = queue(this, assert, ["aaaaaaaaaaa"], 0);
+    const [first] = SONGS as [Song];
+    const played = () => radio.history.entries.map((entry) => entry.song.id);
+
+    /**
+     * The play that the page recorded before the reload.
+     */
+    radio.history.entries.push({ song: first, at: new Date().toISOString() });
+
+    await radio.blocklist.list;
+    await listen(radio, [30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46]);
+
+    assert.deepEqual(played(), ["aaaaaaaaaaa"]);
+  });
+
   test("Remove from history removes every play of the song", async function (assert) {
     const radio = queue(this, assert, [], -1);
     const [first, second] = SONGS as [Song, Song];
